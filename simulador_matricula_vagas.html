@@ -129,7 +129,7 @@
 
             function adicionarTurma(cod, texto, hrs,vagas) {
                 materias.push({cod: cod, hrs: hrs, vgs: vagas});
-                document.getElementById("turmas").innerHTML += '<tr style=" text-align: center; height: 25px;"><td>'+cod+'</td><td>'+texto+'</td><td>'+(vagas?vagas.map((e) => {return e.tipo + ": " + e.qtd}).join(" ")+"*":'')+'</td><td><button onclick="rem_turma('+(document.getElementById("turmas").rows.length-1)+')" class="del_turma">🗑</button></td></tr>';
+                document.getElementById("turmas").innerHTML += '<tr style=" text-align: center; height: 25px;" id="'+cod+":"+hrs.map((e) => {return "["+e.dia+":"+e.hi+":"+e.hf+"]"})+'"><td>'+cod+'</td><td>'+texto+'</td><td>'+(vagas?vagas.map((e) => {return e.tipo + ": " + e.qtd}).join(" ")+"*":'')+'</td><td><button onclick="rem_turma('+(document.getElementById("turmas").rows.length-1)+')" class="del_turma">🗑</button></td></tr>';
                 atualizaChecks();
             }
 
@@ -387,8 +387,12 @@
                 i_tabela = Math.abs((i_tabela + n) % resTabelas.length);
                 document.getElementById("horario_pos").innerHTML = resTabelas[i_tabela];
                 document.getElementById("cont_tab").innerHTML = i_tabela+1 +"/" + resTabelas.length + " ";
+                let trs = document.getElementById("turmas").getElementsByTagName("tr");
+                for(i in trs) {trs.item(i).style.background = ""}
+                trs[0].style.background = "lightgrey";
                 let cred = 0;
-                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi})});
+                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi});
+                     document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen"});
                 document.getElementById("cred").innerHTML = "Total de créditos: " + cred;
                 if (cred > 30) {document.getElementById("cred").style.color = "red"} else {document.getElementById("cred").style.color = "black"}
             }
