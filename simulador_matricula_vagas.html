@@ -54,6 +54,8 @@
             let resTabelas = [];
             let i_tabela = 0;
             let nposs = [];
+            let tran = [];
+            let rems = [];
             
             /*let d = 2;
             let h = 7;
@@ -340,6 +342,40 @@
                   
               }
 
+            function trancarTurma(cod, hrs) {
+            
+                if(tran.some((e) => e.cod == cod)) {
+                    destrancaTurma(cod);
+                }
+                let ms = materias.filter((e) => { return e.cod == cod });
+                rems = rems.concat(ms.filter((e) => {return JSON.stringify(e.hrs) != JSON.stringify(hrs) }));
+                tran = tran.concat(ms.filter((e) => { return JSON.stringify(e.hrs) == JSON.stringify(hrs) }));
+                atualizaTran();
+            
+            
+            }
+
+            function destrancaTurma(cod) {
+                tran = tran.filter((e) => e.cod != cod);
+                rems = rems.filter((e) => e.cod != cod);
+                Array.from(document.getElementById("turmas").getElementsByTagName("tr")).filter((e) => e.id.startsWith(cod+":[")).forEach((e) => {e.style.background = ""; e.style["font-style"] = ""; e.style["font-weight"] = ""});
+            }
+
+            function atualizaTran() {
+                for( i in tran ) {
+                    let cod = tran[i].cod;
+                    let hrs = tran[i].hrs;
+                    Array.from(document.getElementById("turmas").getElementsByTagName("tr")).filter((e) => e.id.startsWith(cod+":[")).forEach((e) => {e.style.background = "lightgray"; e.style["font-style"] = "italic"; e.style["font-weight"] = ""});
+                    let sty = document.getElementById(cod+":"+hrs.map((e) => {return "["+e.dia+":"+e.hi+":"+e.hf+"]"})).style;
+                    sty.background = "paleturquoise";
+                            sty["font-style"] = "";
+                    sty["font-weight"] = "bold";
+                }
+                        
+            }
+
+            
+
               function renderTabela(horario) {
                 let dias = [2,3,4,5,6];
                 let hs = [[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17]];
@@ -394,7 +430,8 @@
                 let cred = 0;
                 possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi}); 
                         document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen";});
-                materias.forEach((e) => {if(nposs.some((j) => {return JSON.stringify(j) == JSON.stringify(e)})) {document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "rgb(255,200,200)";}});
+                materias.forEach((e) => {if(nposs.some((j) => {return JSON.stringify(j) == JSON.stringify(e)})) {document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "rgb(255,200,200)";}}); //TODO: nposs.forEach()
+                atualizaTran();
                 document.getElementById("cred").innerHTML = "Total de créditos: " + cred;
                 if (cred > 30) {document.getElementById("cred").style.color = "red"} else {document.getElementById("cred").style.color = "black"}
             }
@@ -492,6 +529,8 @@
                 setTimeout(() => { possibilidades_i = 0;
                 possibilidades = [];
                 horarios = [];
+                let materias_antes = materias;
+                materias = materias.filter((e) => !rems.some((g) => g == e));
                 addHora(mats[0], 0);
                 document.getElementById("horarios_possiveis").innerHTML = "Horários possíveis: "+possibilidades_i;
                 resTabelas = [];
@@ -499,6 +538,7 @@
                     resTabelas.push(renderTabela(possibilidades[i]))
                 }
                 nposs = materias.filter((m) => {return mats.some((e) => {return m.cod == e}) && !possibilidades.some((g) => {return g.some((h) => {return h.cod == m.cod && JSON.stringify(h.hrs) == JSON.stringify(m.hrs)})})});
+                materias = materias_antes;
                 i_tabela = 0;
                 proxTabela(0);
                 document.getElementById("tab_pags").hidden = false;
