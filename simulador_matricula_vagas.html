@@ -53,6 +53,7 @@
             const reader = new FileReader();
             let resTabelas = [];
             let i_tabela = 0;
+            let nposs = [];
             
             /*let d = 2;
             let h = 7;
@@ -391,8 +392,9 @@
                 for(i in trs) {trs.item(i).style.background = ""}
                 trs[0].style.background = "lightgrey";
                 let cred = 0;
-                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi});
-                     document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen"});
+                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi}); 
+                        document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen";});
+                materias.forEach((e) => {if(nposs.some((j) => {return JSON.stringify(j) == JSON.stringify(e)})) {document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "rgb(255,200,200)";}});
                 document.getElementById("cred").innerHTML = "Total de créditos: " + cred;
                 if (cred > 30) {document.getElementById("cred").style.color = "red"} else {document.getElementById("cred").style.color = "black"}
             }
@@ -496,6 +498,7 @@
                 for( i in possibilidades ) {
                     resTabelas.push(renderTabela(possibilidades[i]))
                 }
+                nposs = materias.filter((m) => {return !possibilidades.some((g) => {return g.some((h) => {return h.cod == m.cod && JSON.stringify(h.hrs) == JSON.stringify(m.hrs)})})});
                 i_tabela = 0;
                 proxTabela(0);
                 document.getElementById("tab_pags").hidden = false;
