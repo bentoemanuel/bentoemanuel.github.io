@@ -498,7 +498,7 @@
                 for( i in possibilidades ) {
                     resTabelas.push(renderTabela(possibilidades[i]))
                 }
-                nposs = materias.filter((m) => {return (m.cod in mats) && !possibilidades.some((g) => {return g.some((h) => {return h.cod == m.cod && JSON.stringify(h.hrs) == JSON.stringify(m.hrs)})})});
+                nposs = materias.filter((m) => {return mats.some((e) => {return m.cod == e.cod}) && !possibilidades.some((g) => {return g.some((h) => {return h.cod == m.cod && JSON.stringify(h.hrs) == JSON.stringify(m.hrs)})})});
                 i_tabela = 0;
                 proxTabela(0);
                 document.getElementById("tab_pags").hidden = false;
