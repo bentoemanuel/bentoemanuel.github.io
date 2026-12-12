@@ -364,6 +364,8 @@
                 tran = tran.filter((e) => e.cod != cod);
                 rems = rems.filter((e) => e.cod != cod);
                 Array.from(document.getElementById("turmas").getElementsByTagName("tr")).filter((e) => e.id.startsWith(cod+":[")).forEach((e) => {e.style.background = ""; e.style["font-style"] = ""; e.style["font-weight"] = ""});
+                atualizaLista();
+                atualizaTran();
             }
 
             function atualizaTran() {
@@ -432,6 +434,12 @@
             function unhovermat(cod) {
                 Array.from(document.getElementsByClassName("preenchido")).filter((e) => e.innerHTML.match(/.+?(?=<)/) == cod).forEach((e) => {e.classList.remove("ishover")});
             }
+    
+            function atualizaLista() {
+                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi}); 
+                    document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen";});
+                nposs.forEach((e) => {document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "rgb(255,200,200)";});
+            }
 
             function proxTabela(n) {
                 i_tabela = Math.abs((i_tabela + n) % resTabelas.length);
@@ -441,9 +449,7 @@
                 for(i in trs) {trs.item(i).style.background = ""}
                 trs[0].style.background = "lightgrey";
                 let cred = 0;
-                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi}); 
-                        document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "lightgreen";});
-                materias.forEach((e) => {if(nposs.some((j) => {return JSON.stringify(j) == JSON.stringify(e)})) {document.getElementById(e.cod+":"+e.hrs.map((h) => {return "["+h.dia+":"+h.hi+":"+h.hf+"]"})).style.background = "rgb(255,200,200)";}}); //TODO: nposs.forEach()
+                atualizaLista();
                 let ps = document.getElementsByClassName("preenchido");
                 for (i in ps) { //TODO: Incluir em renderTabela
                     let cd = ps.item(i).innerHTML.match(/.+?(?=<)/);
