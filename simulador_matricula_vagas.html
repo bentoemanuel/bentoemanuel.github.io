@@ -449,6 +449,7 @@
                     let cd = ps.item(i).innerHTML.match(/.+?(?=<)/);
                     ps.item(i).setAttribute("onmouseover","hovermat('"+cd+"')");
                     ps.item(i).setAttribute("onmouseleave","unhovermat('"+cd+"')");
+                    ps.item(i).addEventListener("contextmenu", (e) => {e.preventDefault(); trancarTurma(cd,possibilidades[i_tabela].filter((h) => h.cod == cd)[0].hrs)});
                 }
                 atualizaTran();
                 document.getElementById("cred").innerHTML = "Total de créditos: " + cred;
