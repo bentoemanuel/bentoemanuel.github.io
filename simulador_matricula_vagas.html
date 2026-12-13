@@ -353,14 +353,19 @@
               }
 
             function trancarTurma(cod, hrs) {
-            
+
                 if(tran.some((e) => e.cod == cod)) {
+                    let ac = tran.some((e) => JSON.stringify(e.hrs) == JSON.stringify(hrs));
                     destrancaTurma(cod);
+                    if(ac) {
+                        return;
+                    }
                 }
                 let ms = materias.filter((e) => { return e.cod == cod });
                 rems = rems.concat(ms.filter((e) => {return JSON.stringify(e.hrs) != JSON.stringify(hrs) }));
                 tran = tran.concat(ms.filter((e) => { return JSON.stringify(e.hrs) == JSON.stringify(hrs) }));
                 atualizaTran();
+                testaPossibilidades();
             
             
             }
@@ -369,8 +374,7 @@
                 tran = tran.filter((e) => e.cod != cod);
                 rems = rems.filter((e) => e.cod != cod);
                 Array.from(document.getElementById("turmas").getElementsByTagName("tr")).filter((e) => e.id.startsWith(cod+":[")).forEach((e) => {e.style.background = ""; e.style["font-style"] = ""; e.style["font-weight"] = ""});
-                atualizaLista();
-                atualizaTran();
+                testaPossibilidades();
             }
 
             function atualizaTran() {
@@ -397,10 +401,9 @@
                     while(h < hs.length) {
                         let tx = '<td'
                         let span = 1;
-                        let fcd = ["",""];
-                        if(fab(horario, dias, hs, dia, h)[0] != " ") {
-                            tx += ' class="preenchido" ';
-                            fcd = fab(horario, dias, hs, dia, h);
+                        let fcd = fab(horario, dias, hs, dia, h);
+                        if(fcd[0] != " ") {
+                            tx += ' class="preenchido '+(tran.some((e) => e.cod == fcd[0])?'trancado':'')+' " onmouseover="hovermat(\''+fcd[0]+'\')" onmouseleave="unhovermat(\''+fcd[0]+'\')" ';
                             for(let i = h+1; i < hs.length; i++) {
                                 if(fab(horario, dias, hs, dia, i)[0] == fcd[0]) {
                                     span++;
@@ -456,12 +459,11 @@
                 let cred = 0;
                 atualizaLista();
                 let ps = document.getElementsByClassName("preenchido");
-                for (i in ps) { //TODO: Incluir em renderTabela
+                for (i in ps) {
                     let cd = ps.item(i).innerHTML.match(/.+?(?=<)/);
-                    ps.item(i).setAttribute("onmouseover","hovermat('"+cd+"')");
-                    ps.item(i).setAttribute("onmouseleave","unhovermat('"+cd+"')");
                     ps.item(i).addEventListener("contextmenu", (e) => {e.preventDefault(); trancarTurma(cd,possibilidades[i_tabela].filter((h) => h.cod == cd)[0].hrs)});
                 }
+                possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi})});
                 atualizaTran();
                 document.getElementById("cred").innerHTML = "Total de créditos: " + cred;
                 if (cred > 30) {document.getElementById("cred").style.color = "red"} else {document.getElementById("cred").style.color = "black"}
