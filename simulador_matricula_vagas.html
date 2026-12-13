@@ -461,7 +461,9 @@
                 let ps = document.getElementsByClassName("preenchido");
                 for (i in ps) {
                     let cd = ps.item(i).innerHTML.match(/.+?(?=<)/);
-                    ps.item(i).addEventListener("contextmenu", (e) => {e.preventDefault(); trancarTurma(cd,possibilidades[i_tabela].filter((h) => h.cod == cd)[0].hrs)});
+                    let ev = (e) => {e.preventDefault(); trancarTurma(cd,possibilidades[i_tabela].filter((h) => h.cod == cd)[0].hrs)};
+                    ps.item(i).addEventListener("contextmenu", ev);
+                    ps.item(i).addEventListener("dblclick", ev);
                 }
                 possibilidades[i_tabela].forEach((e) => {e.hrs.forEach((g) => {cred += g.hf-g.hi})});
                 atualizaTran();
